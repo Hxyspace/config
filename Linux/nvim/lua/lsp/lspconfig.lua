@@ -1,4 +1,5 @@
 local M = {}
+local handlers = vim.lsp.handlers
 
 -- TODO: backfill this to template
 M.setup = function()
@@ -35,16 +36,22 @@ M.setup = function()
 
   vim.diagnostic.config(config)
 
-  vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
-    border = "rounded",
-  }) vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, {
-    border = "rounded",
-  })
+--  vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
+--    border = "rounded",
+--  }) vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, {
+--    border = "rounded",
+--  })
+  vim.lsp.handlers["textDocument/hover"] = function(err, result, ctx, config)
+    handlers.hover(err, result, ctx, { border = "rounded" })
+  end
+  vim.lsp.handlers["textDocument/signatureHelp"] = function(err, result, ctx, config)
+    handlers.signature_help(err, result, ctx, { border = "rounded" })
+  end
 end
 
 local function lsp_highlight_document(client)
   -- Set autocommands conditional on server_capabilities
-  if client.resolved_capabilities.document_highlight then
+  if client.server_capabilities and client.server_capabilities.documentHighlightProvider then
     vim.api.nvim_exec(
       [[
       augroup lsp_document_highlight

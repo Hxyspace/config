@@ -40,7 +40,6 @@ return require('packer').startup(function()
     -- bufferline
     use {
         'akinsho/bufferline.nvim', 
-        tag = "v2.7.0",
         requires = 'kyazdani42/nvim-web-devicons',
         config = function() require('user.conf.bufferline').setup() end
     }
@@ -132,9 +131,16 @@ return require('packer').startup(function()
     }
 
     -- symbols-outline
+    -- use {
+    --     'simrat39/symbols-outline.nvim',
+    --     'hedyhli/outline.nvim',
+    --     config = function() require 'user.conf.symbols-outline' end
+    -- }
+
+    -- outline
     use {
-        'simrat39/symbols-outline.nvim',
-        config = function() require 'user.conf.symbols-outline' end
+        'hedyhli/outline.nvim',
+        config = function() require 'user.conf.outline' end
     }
 
     -- telescope
@@ -157,7 +163,7 @@ return require('packer').startup(function()
 
     -- leap
     use {
-        'ggandor/leap.nvim',
+        'https://codeberg.org/andyg/leap.nvim',
         config = function()
             vim.keymap.set({'n', 'x', 'o'}, '<leader>/', '<Plug>(leap-forward-to)')
             vim.keymap.set({'n', 'x', 'o'}, '<leader>?', '<Plug>(leap-backward-to)')
@@ -167,7 +173,6 @@ return require('packer').startup(function()
     -- toggleterm
     use {
         'akinsho/toggleterm.nvim',
-        tag = '*',
         config = function() require 'user.conf.toggleterm' end
     }
 

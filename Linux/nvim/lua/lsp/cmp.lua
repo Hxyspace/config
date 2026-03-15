@@ -123,13 +123,53 @@ require("nvim-lsp-installer").setup {}
 -- Setup lspconfig.
 local capabilities = require('lsp.lspconfig').capabilities
 local on_attach = require('lsp.lspconfig').on_attach
+
+local function find_executable(candidates)
+    for _, candidate in ipairs(candidates) do
+        if vim.fn.executable(candidate) == 1 then
+            return vim.fn.exepath(candidate)
+        end
+        if vim.fn.filereadable(candidate) == 1 then
+            return candidate
+        end
+    end
+end
+
+local data_path = vim.fn.stdpath("data")
+local installer_bins = {
+    clangd = data_path .. "/lsp_servers/clangd/clangd/bin/clangd",
+    cmake = data_path .. "/lsp_servers/cmake/venv/bin/cmake-language-server",
+    jsonls = data_path .. "/lsp_servers/jsonls/node_modules/.bin/vscode-json-language-server",
+    rust_analyzer = data_path .. "/lsp_servers/rust_analyzer/rust-analyzer",
+}
+
+local function server_cmd(server_name, default_cmd)
+    local candidates = { default_cmd[1] }
+    if installer_bins[server_name] then
+        table.insert(candidates, installer_bins[server_name])
+    end
+
+    local executable = find_executable(candidates)
+    if executable then
+        local cmd = vim.deepcopy(default_cmd)
+        cmd[1] = executable
+        return cmd
+    end
+
+    return default_cmd
+end
+
+local function setup_server(server_name, config)
+    vim.lsp.config(server_name, config)
+    vim.lsp.enable(server_name)
+end
+
 -- Replace <YOUR_LSP_SERVER> with each lsp server you've enabled.
-local lspconfig = require('lspconfig')
-lspconfig.clangd.setup({
+setup_server("clangd", {
     on_attach = on_attach,
-    cmd = { "clangd" },
+    cmd = server_cmd("clangd", { "clangd" }),
     filetypes = { "c", "cpp", "objc", "objcpp" },
-    root_dir = function() return vim.loop.cwd() end,
+    root_markers = { ".clangd", "compile_commands.json", "compile_flags.txt", ".git" },
     single_file_support = true,
     capabilities = capabilities,
     -- handlers = {['textDocument/publishDiagnostics'] = function(...) end  }
@@ -149,28 +189,29 @@ local enableDiag = function()
     return enable
 end
 
-local root_dir = vim.loop.cwd()
 if not enableDiag() then
-    lspconfig.clangd.setup({
+    setup_server("clangd", {
         on_attach = on_attach,
+        cmd = server_cmd("clangd", { "clangd" }),
         capabilities = capabilities,
         handlers = {['textDocument/publishDiagnostics'] = function(...) end  }
     })
 end
 
-lspconfig.cmake.setup({
+setup_server("cmake", {
+    cmd = server_cmd("cmake", { "cmake-language-server" }),
     capabilities = capabilities,
 })
 
-lspconfig.jsonls.setup({
+setup_server("jsonls", {
+    cmd = server_cmd("jsonls", { "vscode-json-language-server", "--stdio" }),
     capabilities = capabilities,
 })
 
-lspconfig.rust_analyzer.setup({
+setup_server("rust_analyzer", {
     on_attach = on_attach,
-    cmd = { "rust-analyzer" },
+    cmd = server_cmd("rust_analyzer", { "rust-analyzer" }),
     filetypes = { "rust" },
-    root_dir = lspconfig.util.root_pattern("Cargo.toml", "rust-project.json"),
+    root_markers = { "Cargo.toml", "rust-project.json" },
     capabilities = capabilities,
 })
-

@@ -18,7 +18,6 @@ local options = {
     background = 'dark',    -- 背景色
     incsearch = true,       -- 增量搜索
     mouse = 'nv',           -- normal and visual mode enable mouse
-    mousemodel = '',        -- disable right-mouse
     ignorecase = true,      -- 搜索忽略大小写
     splitbelow = true,      -- 默认竖直分屏位置
     laststatus = 2,         -- 总是显示状态行
@@ -38,9 +37,14 @@ local options = {
 }
 
 -- 应用配置表 -----------------
-vim.opt.shortmess:append 'c'
 for k, v in pairs(options) do
-    vim.opt[k] = v
+    local status, err = pcall(function()
+        vim.opt[k] = v
+    end)
+    if not status then
+        print("Failed to set option: " .. k)
+        print("Error: " .. err)
+    end
 end
 -------------------------------
 

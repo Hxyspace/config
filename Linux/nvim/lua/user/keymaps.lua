@@ -49,7 +49,10 @@ map("n", "<leader>e", ":NvimTreeToggle<CR>", opts)
 map("n", "<leader>gb", "<C-t>", opts)
 
 -- symbols-outline
-map("n", "<leader>sb", ":SymbolsOutline<CR>", opts)
+-- map("n", "<leader>sb", ":SymbolsOutline<CR>", opts)
+
+-- outline
+map("n", "<leader>sb", "<Cmd>Outline<CR>", opts)
 
 -- telescope
 map("n", "<leader>ff", ":Telescope find_files<CR>", opts)
@@ -68,3 +71,9 @@ map("n", "<leader>7", "<Cmd>BufferLineGoToBuffer 7<CR>", opts)
 map("n", "<leader>8", "<Cmd>BufferLineGoToBuffer 8<CR>", opts)
 map("n", "<leader>9", "<Cmd>BufferLineGoToBuffer 9<CR>", opts)
 map("n", "<leader>$", "<Cmd>BufferLineGoToBuffer -1<CR>", opts)
+
+map('', '<RightMouse>', '<Nop>', opts)
+map('', '<RightDrag>',  '<Nop>', opts)
+map('', '<2-RightMouse>',  '<Nop>', opts)
+map('', '<3-RightMouse>',  '<Nop>', opts)
+map('', '<RightRelease>',  '<Nop>', opts)

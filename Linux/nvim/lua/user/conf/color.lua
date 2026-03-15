@@ -23,7 +23,6 @@ function color.config()
 end
 
 function color.gruvbox_setup()
-    local colors = require("gruvbox.palette")
     local overrides = {}
     local hiBgNoneOverrides = {}
     local hiBgNoneItems = {
@@ -38,7 +37,7 @@ function color.gruvbox_setup()
     end
 
     overrides = {
-        GitSignsChange = { fg = colors.bright_orange },
+        GitSignsChange = { fg = "#fb4934" },
         WinBar = { fg = "#df8e1d" },
         ColorColumn = { bg = "#3c3836" },
 
