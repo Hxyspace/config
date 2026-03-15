@@ -1,23 +1,31 @@
 local color = {}
 
 function color.config()
-    vim.cmd([[
-        hi Normal guibg=NONE ctermbg=NONE   "默认背景色
-        hi MatchParen ctermbg=240 ctermfg=200 guibg=#9b9b9b  "括号匹配色
-        hi ColorColumn guibg=#3c3836        "宽度限制线
+    local highlights = {
+        Normal = { bg = "NONE", ctermbg = "NONE" },
+        MatchParen = { ctermbg = 240, ctermfg = 200, bg = "#9b9b9b" },
+        ColorColumn = { bg = "#3c3836" },
 
-        hi SignColumn guibg=NONE            "标号栏
-        hi CursorLineSign guibg=NONE        "标号
-        hi DiagnosticSignHint guibg=NONE
-        hi DiagnosticSignInfo guibg=NONE
-        hi DiagnosticSignWarn guibg=NONE
-        hi DiagnosticSignError guibg=NONE
-        hi GitSignsAdd guibg=NONE
-        hi GitSignsChange guibg=NONE
-        hi GitSignsDelete guibg=NONE
+        SignColumn = { bg = "NONE" },
+        CursorLineSign = { bg = "NONE" },
+        DiagnosticSignHint = { bg = "NONE" },
+        DiagnosticSignInfo = { bg = "NONE" },
+        DiagnosticSignWarn = { bg = "NONE" },
+        DiagnosticSignError = { bg = "NONE" },
+        GitSignsAdd = { bg = "NONE" },
+        GitSignsChange = { bg = "NONE" },
+        GitSignsDelete = { bg = "NONE" },
 
-        hi VertSplit guibg=NONE             "窗口分割线
-    ]])
+        WinSeparator = { bg = "NONE" },
+        VertSplit = { link = "WinSeparator" },
+        TabLineFill = { bg = "NONE" },
+        CursorLine = { bg = "NONE" },
+        WinBar = { bg = "NONE" },
+    }
+
+    for group, opts in pairs(highlights) do
+        vim.api.nvim_set_hl(0, group, opts)
+    end
 
     vim.g.terminal_ansi_colors = {'#000000', '#ff5555', '#50fa7b', '#f1fa8c', '#bd93f9', '#ff79c6', '#8be9fd', '#bbbbbb', '#44475a', '#ff5555', '#50fa7b', '#f1fa8c', '#bd93f9', '#ff79c6', '#8be9fd', '#ffffff'}
 end
@@ -25,10 +33,26 @@ end
 function color.gruvbox_setup()
     local overrides = {}
     local hiBgNoneOverrides = {}
+    local treesitterOverrides = {
+        ["@markup.link.url"] = { link = "Underlined" },
+        ["@module"] = { link = "Include" },
+        ["@function.method"] = { link = "Function" },
+        ["@function"] = { link = "Function" },
+        ["@type"] = { link = "Type" },
+        ["@variable.member"] = { link = "Identifier" },
+        ["@constructor"] = { link = "Special" },
+        ["@string"] = { link = "String" },
+        ["@number"] = { link = "Number" },
+        ["@boolean"] = { link = "Boolean" },
+        ["@constant"] = { link = "Constant" },
+        ["@operator"] = { link = "Operator" },
+        ["@variable.parameter"] = { link = "Identifier" },
+    }
     local hiBgNoneItems = {
-        "Normal", "SignColumn", "CursorLineSign", "VertSplit",
+        "Normal", "SignColumn", "CursorLineSign", "VertSplit", "WinSeparator",
         "GruvboxRedSign", "GruvboxYellowSign", "GruvboxBlueSign",
-        "GruvboxAquaSign", "GruvboxGreenSign", "GruvboxOrangeSign"
+        "GruvboxAquaSign", "GruvboxGreenSign", "GruvboxOrangeSign",
+        "TabLineFill", "CursorLine"
     }
     for _, item in pairs(hiBgNoneItems) do
         hiBgNoneOverrides[item] = {
@@ -38,24 +62,11 @@ function color.gruvbox_setup()
 
     overrides = {
         GitSignsChange = { fg = "#fb4934" },
-        WinBar = { fg = "#df8e1d" },
+        WinBar = { fg = "#df8e1d", bg = "NONE" },
         ColorColumn = { bg = "#3c3836" },
-
-        TSURI           = { link = "Underlined" },
-        TSNamespace     = { link = "Include"    },
-        TSMethod        = { link = "Function"   },
-        TSFunction      = { link = "Function"   },
-        TSType          = { link = "Type"       },
-        TSField         = { link = "Identifier" },
-        TSConstructor   = { link = "Special"    },
-        TSString        = { link = "String"     },
-        TSNumber        = { link = "Number"     },
-        TSBoolean       = { link = "Boolean"    },
-        TSConstant      = { link = "Constant"   },
-        TSOperator      = { link = "Operator"   },
-        TSParameter     = { link = "Identifier" }
     }
 
+    overrides = vim.tbl_extend("force", treesitterOverrides, overrides)
     overrides = vim.tbl_extend("force", hiBgNoneOverrides, overrides)
 
     require("gruvbox").setup({
@@ -76,21 +87,20 @@ function color.catppuccin_setup()
         },
         highlight_overrides = {
             latte = {
-                ColorColumn = { bg = "#e6e9ef" },
-
-                TSURI           = { link = "Underlined" },
-                TSNamespace     = { link = "Include"    },
-                TSMethod        = { link = "Function"   },
-                TSFunction      = { link = "Function"   },
-                TSType          = { link = "Type"       },
-                TSField         = { link = "Identifier" },
-                TSConstructor   = { link = "Special"    },
-                TSString        = { link = "String"     },
-                TSNumber        = { link = "Number"     },
-                TSBoolean       = { link = "Boolean"    },
-                TSConstant      = { link = "Constant"   },
-                TSOperator      = { link = "Operator"   },
-                TSParameter     = { link = "Identifier" }
+                ColorColumn = { guibg = "#e6e9ef" },
+                ["@markup.link.url"] = { link = "Underlined" },
+                ["@module"] = { link = "Include" },
+                ["@function.method"] = { link = "Function" },
+                ["@function"] = { link = "Function" },
+                ["@type"] = { link = "Type" },
+                ["@variable.member"] = { link = "Identifier" },
+                ["@constructor"] = { link = "Special" },
+                ["@string"] = { link = "String" },
+                ["@number"] = { link = "Number" },
+                ["@boolean"] = { link = "Boolean" },
+                ["@constant"] = { link = "Constant" },
+                ["@operator"] = { link = "Operator" },
+                ["@variable.parameter"] = { link = "Identifier" },
             }
         },
     })
