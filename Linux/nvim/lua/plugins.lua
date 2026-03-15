@@ -1,179 +1,161 @@
 local fn = vim.fn
+local lazypath = fn.stdpath("data") .. "/lazy/lazy.nvim"
 
--- Automatically install packer
-local install_path = fn.stdpath "data" .. "/site/pack/packer/start/packer.nvim"
-if fn.empty(fn.glob(install_path)) > 0 then
-  PACKER_BOOTSTRAP = fn.system {
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+  local out = fn.system({
     "git",
     "clone",
-    "--depth",
-    "1",
-    "https://github.com/wbthomason/packer.nvim",
-    install_path,
-  }
-  print "Installing packer close and reopen Neovim..."
-  vim.cmd [[packadd packer.nvim]]
+    "--filter=blob:none",
+    "--branch=stable",
+    "https://github.com/folke/lazy.nvim.git",
+    lazypath,
+  })
+  if vim.v.shell_error ~= 0 then
+    vim.api.nvim_echo({
+      { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
+      { out, "WarningMsg" },
+    }, true, {})
+    error("lazy.nvim bootstrap failed")
+  end
 end
 
-require('packer').init({
-    git = {
-        default_url_format = 'git@github.com:%s'
-    }
-})
+vim.opt.rtp:prepend(lazypath)
 
-return require('packer').startup(function()
-    -- Packer can manage itself
-    use 'wbthomason/packer.nvim'
-
-    -- gruvbox theme
-    -- use 'morhetz/gruvbox'
-    use 'ellisonleao/gruvbox.nvim'
-    use { "catppuccin/nvim", as = "catppuccin", run = ":CatppuccinCompile" }
-
-    -- nvim-tree
-    use {
-        'kyazdani42/nvim-tree.lua',
-        requires = 'kyazdani42/nvim-web-devicons',
-        config = function() require 'user.conf.nvim-tree' end
-    }
-
-    -- bufferline
-    use {
-        'akinsho/bufferline.nvim', 
-        requires = 'kyazdani42/nvim-web-devicons',
-        config = function() require('user.conf.bufferline').setup() end
-    }
-    use {
-        'nvim-lualine/lualine.nvim',
-        requires = { 'kyazdani42/nvim-web-devicons', opt = true },
-        config = function() require('user.conf.lualine').setup() end
-    }
-
-    -- nvim-treesitter
-    use {
-        'nvim-treesitter/nvim-treesitter',
-        run = function()
-            require('nvim-treesitter.install').update({ with_sync = true })
-        end,
-        config = function() require 'user.conf.treesitter' end
-    }
-
-    -- autopairs
-    use {
-        'windwp/nvim-autopairs',
-        config = function() require("nvim-autopairs").setup() end
-    }
-
-    -- cmp plugins
-    use {
-        'hrsh7th/nvim-cmp',
-        config = function()  require 'lsp.cmp' end
-    }
-    use 'hrsh7th/cmp-buffer'    -- buffer completions
-    use 'hrsh7th/cmp-path'      -- path completions
-    use 'hrsh7th/cmp-cmdline'   -- cmdline completions
-    use 'hrsh7th/cmp-nvim-lsp'
-
-    -- vsnip
-    -- use 'hrsh7th/cmp-vsnip'    -- { name = 'vsnip' }
-    -- use 'hrsh7th/vim-vsnip'
-
-    -- luasnip
-    use 'L3MON4D3/LuaSnip'
-    use 'saadparwaiz1/cmp_luasnip'
-
-    -- calc
-    use 'hrsh7th/cmp-calc'
-
-    -- lsp
-    use {
-        'williamboman/nvim-lsp-installer',
-        config = function() require("nvim-lsp-installer").setup() end
-    }
-
-    use {
-        'neovim/nvim-lspconfig',
-        config = function() require 'lsp.lspconfig'.setup() end
-    }
-
-    -- lsp_signature
-    use 'ray-x/lsp_signature.nvim'
-
-    -- nvim-navic
-    use {
+require("lazy").setup({
+  {
+    "ellisonleao/gruvbox.nvim",
+    priority = 1000,
+  },
+  {
+    "catppuccin/nvim",
+    name = "catppuccin",
+    priority = 1000,
+    build = ":CatppuccinCompile",
+  },
+  "kyazdani42/nvim-web-devicons",
+  {
+    "kyazdani42/nvim-tree.lua",
+    dependencies = { "kyazdani42/nvim-web-devicons" },
+    config = function()
+      require("user.conf.nvim-tree")
+    end,
+  },
+  {
+    "akinsho/bufferline.nvim",
+    dependencies = { "kyazdani42/nvim-web-devicons" },
+    config = function()
+      require("user.conf.bufferline").setup()
+    end,
+  },
+  {
+    "nvim-lualine/lualine.nvim",
+    dependencies = { "kyazdani42/nvim-web-devicons" },
+    config = function()
+      require("user.conf.lualine").setup()
+    end,
+  },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    build = ":TSUpdate",
+    config = function()
+      require("user.conf.treesitter")
+    end,
+  },
+  {
+    "neovim/nvim-lspconfig",
+    dependencies = {
+      "williamboman/nvim-lsp-installer",
+      "ray-x/lsp_signature.nvim",
+      {
         "SmiteshP/nvim-navic",
-        requires = "neovim/nvim-lspconfig",
-        config = function() require('lsp.navic').enable() end
-    }
-
-    -- nlsp-settings
-    --[[
-    use {
-        'tamago324/nlsp-settings.nvim',
-        config = function() require 'lsp.nlsp-settings' end
-    }
-    ]]
-
-    -- dashboard
-    -- use 'glepnir/dashboard-nvim'
-
-    -- alpha-nvim
-    use {
-        'goolord/alpha-nvim',
-        requires = { 'kyazdani42/nvim-web-devicons' },
-        config = function() require 'user.conf.alpha-nvim' end
-    }
-
-    -- gitsigns
-    use {
-        'lewis6991/gitsigns.nvim',
-        config = function() require 'user.conf.gitsigns' end
-    }
-
-    -- symbols-outline
-    -- use {
-    --     'simrat39/symbols-outline.nvim',
-    --     'hedyhli/outline.nvim',
-    --     config = function() require 'user.conf.symbols-outline' end
-    -- }
-
-    -- outline
-    use {
-        'hedyhli/outline.nvim',
-        config = function() require 'user.conf.outline' end
-    }
-
-    -- telescope
-    use {
-        'nvim-telescope/telescope.nvim',
-        requires = { 'nvim-lua/plenary.nvim' },
-        config = function() require 'user.conf.telescope' end
-    }
-
-    -- workspaces
-    use {
-        'natecraddock/workspaces.nvim',
-        config = function() require 'user.conf.workspaces' end
-    }
-
-    -- telescope-ui-select
-    use {
-        'nvim-telescope/telescope-ui-select.nvim'
-    }
-
-    -- leap
-    use {
-        'https://codeberg.org/andyg/leap.nvim',
         config = function()
-            vim.keymap.set({'n', 'x', 'o'}, '<leader>/', '<Plug>(leap-forward-to)')
-            vim.keymap.set({'n', 'x', 'o'}, '<leader>?', '<Plug>(leap-backward-to)')
-        end
-    }
-
-    -- toggleterm
-    use {
-        'akinsho/toggleterm.nvim',
-        config = function() require 'user.conf.toggleterm' end
-    }
-
-end)
+          require("lsp.navic").enable()
+        end,
+      },
+      {
+        "hrsh7th/nvim-cmp",
+        dependencies = {
+          "hrsh7th/cmp-buffer",
+          "hrsh7th/cmp-path",
+          "hrsh7th/cmp-cmdline",
+          "hrsh7th/cmp-nvim-lsp",
+          "L3MON4D3/LuaSnip",
+          "saadparwaiz1/cmp_luasnip",
+          "hrsh7th/cmp-calc",
+          {
+            "windwp/nvim-autopairs",
+            config = function()
+              require("nvim-autopairs").setup()
+            end,
+          },
+        },
+        config = function()
+          require("lsp.cmp")
+        end,
+      },
+    },
+    config = function()
+      require("lsp.lspconfig").setup()
+    end,
+  },
+  {
+    "goolord/alpha-nvim",
+    dependencies = { "kyazdani42/nvim-web-devicons" },
+    config = function()
+      require("user.conf.alpha-nvim")
+    end,
+  },
+  {
+    "lewis6991/gitsigns.nvim",
+    config = function()
+      require("user.conf.gitsigns")
+    end,
+  },
+  {
+    "hedyhli/outline.nvim",
+    config = function()
+      require("user.conf.outline")
+    end,
+  },
+  {
+    "nvim-telescope/telescope.nvim",
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      "nvim-telescope/telescope-ui-select.nvim",
+      {
+        "natecraddock/workspaces.nvim",
+        config = function()
+          require("user.conf.workspaces")
+        end,
+      },
+    },
+    config = function()
+      require("user.conf.telescope")
+    end,
+  },
+  {
+    "akinsho/toggleterm.nvim",
+    config = function()
+      require("user.conf.toggleterm")
+    end,
+  },
+  {
+    url = "https://codeberg.org/andyg/leap.nvim",
+    name = "leap.nvim",
+    config = function()
+      vim.keymap.set({ "n", "x", "o" }, "<leader>/", "<Plug>(leap-forward-to)")
+      vim.keymap.set({ "n", "x", "o" }, "<leader>?", "<Plug>(leap-backward-to)")
+    end,
+  },
+}, {
+  defaults = {
+    lazy = false,
+  },
+  install = {
+    missing = false,
+    colorscheme = { "gruvbox", "catppuccin" },
+  },
+  git = {
+    url_format = "git@github.com:%s.git",
+  },
+})
