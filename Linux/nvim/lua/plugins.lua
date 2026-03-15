@@ -64,7 +64,14 @@ require("lazy").setup({
   {
     "neovim/nvim-lspconfig",
     dependencies = {
-      "williamboman/nvim-lsp-installer",
+      {
+        "williamboman/mason.nvim",
+        build = ":MasonUpdate",
+      },
+      {
+        "williamboman/mason-lspconfig.nvim",
+        dependencies = { "williamboman/mason.nvim" },
+      },
       "ray-x/lsp_signature.nvim",
       {
         "SmiteshP/nvim-navic",
@@ -95,6 +102,7 @@ require("lazy").setup({
       },
     },
     config = function()
+      require("lsp.mason").setup()
       require("lsp.lspconfig").setup()
     end,
   },
@@ -156,6 +164,6 @@ require("lazy").setup({
     colorscheme = { "gruvbox", "catppuccin" },
   },
   git = {
-    url_format = "git@github.com:%s.git",
+    -- url_format = "git@github.com:%s.git",
   },
 })

@@ -118,8 +118,6 @@ cmp.setup {
 
 }
 
-require("nvim-lsp-installer").setup {}
-
 -- Setup lspconfig.
 local capabilities = require('lsp.lspconfig').capabilities
 local on_attach = require('lsp.lspconfig').on_attach
@@ -137,10 +135,10 @@ end
 
 local data_path = vim.fn.stdpath("data")
 local installer_bins = {
-    clangd = data_path .. "/lsp_servers/clangd/clangd/bin/clangd",
-    cmake = data_path .. "/lsp_servers/cmake/venv/bin/cmake-language-server",
-    jsonls = data_path .. "/lsp_servers/jsonls/node_modules/.bin/vscode-json-language-server",
-    rust_analyzer = data_path .. "/lsp_servers/rust_analyzer/rust-analyzer",
+    clangd = data_path .. "/mason/bin/clangd",
+    cmake = data_path .. "/mason/bin/cmake-language-server",
+    jsonls = data_path .. "/mason/bin/vscode-json-language-server",
+    rust_analyzer = data_path .. "/mason/bin/rust-analyzer",
 }
 
 local function server_cmd(server_name, default_cmd)
