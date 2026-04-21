@@ -179,3 +179,22 @@ lspconfig.rust_analyzer.setup({
     capabilities = capabilities,
 })
 
+lspconfig.pylsp.setup({
+    on_attach = on_attach,
+    filetypes = { "python" },
+    capabilities = capabilities,
+    settings = {
+        pylsp = {
+            plugins = {
+                pycodestyle = {
+                    ignore = { "E501" },
+                }
+            }
+        }
+    }
+})
+
+lspconfig.tsserver.setup({
+    on_attach = on_attach,
+    capabilities = capabilities,
+})

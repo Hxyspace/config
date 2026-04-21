@@ -27,7 +27,10 @@ return require('packer').startup(function()
 
     -- gruvbox theme
     -- use 'morhetz/gruvbox'
-    use 'ellisonleao/gruvbox.nvim'
+    use {
+        'ellisonleao/gruvbox.nvim',
+        commit = 'e9992fe5'
+    }
     use { "catppuccin/nvim", as = "catppuccin", run = ":CatppuccinCompile" }
 
     -- nvim-tree
@@ -94,6 +97,7 @@ return require('packer').startup(function()
 
     use {
         'neovim/nvim-lspconfig',
+        commit = '67f0d002',
         config = function() require 'lsp.lspconfig'.setup() end
     }
 
@@ -128,6 +132,7 @@ return require('packer').startup(function()
     -- gitsigns
     use {
         'lewis6991/gitsigns.nvim',
+        commit = '9110ea15',
         config = function() require 'user.conf.gitsigns' end
     }
 
@@ -140,6 +145,7 @@ return require('packer').startup(function()
     -- telescope
     use {
         'nvim-telescope/telescope.nvim',
+        commit = '97847309',
         requires = { 'nvim-lua/plenary.nvim' },
         config = function() require 'user.conf.telescope' end
     }
