@@ -53,6 +53,12 @@ spinbutton:not(.vertical), entry {
 entry selection, row:selected, treeview.view:selected:focus, treeview.view:selected {
   background-color: #4c566a; }
 
+.info {
+  background-color: #8fbcbb; }
+  .info:backdrop {
+    background-color: #afcfce;
+    color: rgba(216, 222, 233, 0.5); }
+
 .error {
   background-color: #b84f59; }
   .error:backdrop {
